@@ -1,0 +1,14 @@
+@import './reset.css';
+@import './tokens.css';
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: var(--color-bg-surface);
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
