@@ -1,0 +1,19 @@
+import { SearchForm } from '@/components/features/SearchForm/SearchForm';
+import { SearchStatus } from '@/components/features/SearchStatus/SearchStatus';
+import { useTourSearch } from '@/hooks/useTourSearch';
+import styles from './SearchPage.module.css';
+
+export const SearchPage = () => {
+  const { search, status, results, error } = useTourSearch();
+  const isSearching = status === 'starting' || status === 'polling';
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Пошук турів</h1>
+        <SearchForm onSubmit={search} disabled={isSearching} />
+      </header>
+      <SearchStatus status={status} error={error} isEmpty={results.length === 0} />
+    </main>
+  );
+};

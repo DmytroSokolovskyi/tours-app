@@ -1,11 +1,14 @@
 import { useState, useRef, useId, type KeyboardEvent, type PointerEvent } from 'react';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/primitives/Popover/Popover';
 import { Input } from '@/components/primitives/Input/Input';
+import { Icon, type IconName } from '@/components/primitives/Icon/Icon';
 import styles from './Combobox.module.css';
 
 export type ComboboxItem = {
   id: string;
   label: string;
+  icon?: IconName;
+  meta?: string;
 };
 
 type ComboboxProps = {
@@ -33,12 +36,27 @@ export const Combobox = ({
 }: ComboboxProps) => {
   const listId = useId();
   const ignoreNextFocusRef = useRef(false);
+  const isOpenRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  const openDropdown = () => {
+    if (isOpenRef.current) return;
+    isOpenRef.current = true;
+    onOpen?.();
+    setOpen(true);
+  };
+
+  const closeDropdown = () => {
+    isOpenRef.current = false;
+    setOpen(false);
+    setActiveIndex(null);
+  };
 
   const handleChange = (query: string) => {
     onChange(query);
     onSearch(query);
+    isOpenRef.current = true;
     setOpen(true);
     setActiveIndex(null);
   };
@@ -46,9 +64,7 @@ export const Combobox = ({
   const handleSelect = (item: ComboboxItem) => {
     ignoreNextFocusRef.current = true;
     onSelect(item);
-    onChange(item.label);
-    setOpen(false);
-    setActiveIndex(null);
+    closeDropdown();
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -69,8 +85,7 @@ export const Combobox = ({
         }
       }
     } else if (e.key === 'Escape') {
-      setOpen(false);
-      setActiveIndex(null);
+      closeDropdown();
     }
   };
 
@@ -79,8 +94,11 @@ export const Combobox = ({
       ignoreNextFocusRef.current = false;
       return;
     }
-    onOpen?.();
-    setOpen(true);
+    openDropdown();
+  };
+
+  const handleInputClick = () => {
+    openDropdown();
   };
 
   const handleOptionPointerDown = (event: PointerEvent<HTMLLIElement>, item: ComboboxItem) => {
@@ -92,7 +110,6 @@ export const Combobox = ({
     activeIndex !== null && items[activeIndex] !== undefined
       ? `${listId}-item-${items[activeIndex]!.id}`
       : undefined;
-  const shouldShowPopover = open && (loading || items.length > 0 || value.trim().length > 0);
 
   const renderDropdown = () => {
     if (loading) return <p className={styles.empty}>Пошук...</p>;
@@ -108,7 +125,11 @@ export const Combobox = ({
             className={styles.item}
             onPointerDown={event => handleOptionPointerDown(event, item)}
           >
-            {item.label}
+            {item.icon !== undefined && (
+              <Icon name={item.icon} size={16} className={styles.itemIcon} />
+            )}
+            <span className={styles.itemLabel}>{item.label}</span>
+            {item.meta !== undefined && <span className={styles.itemMeta}>{item.meta}</span>}
           </li>
         ))}
       </ul>
@@ -119,6 +140,7 @@ export const Combobox = ({
     value,
     onChange: handleChange,
     onFocus: handleFocus,
+    onClick: handleInputClick,
     onKeyDown: handleKeyDown,
     'aria-expanded': open && items.length > 0,
     'aria-autocomplete': 'list' as const,
@@ -130,9 +152,9 @@ export const Combobox = ({
   return (
     <div className={className}>
       <Popover
-        open={shouldShowPopover}
+        open={open}
         onOpenChange={next => {
-          if (!next) setOpen(false);
+          if (!next) closeDropdown();
         }}
         role="listbox"
         enableClick={false}

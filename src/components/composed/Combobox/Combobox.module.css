@@ -2,12 +2,15 @@
   list-style: none;
   margin: 0;
   padding: var(--space-1) 0;
-  max-height: 240px;
+  max-height: 280px;
   overflow-y: auto;
 }
 
 .item {
-  padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
   font-size: var(--font-size-base);
   color: var(--color-text);
   cursor: pointer;
@@ -17,6 +20,25 @@
 .item:hover,
 .item[aria-selected='true'] {
   background: var(--color-bg-hover);
+}
+
+.itemIcon {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemMeta {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .empty {

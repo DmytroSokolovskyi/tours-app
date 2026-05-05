@@ -7,6 +7,7 @@ type InputProps = {
   onChange: (value: string) => void;
   onFocus?: () => void;
   onBlur?: () => void;
+  onClick?: () => void;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
   placeholder?: string;
   readOnly?: boolean;
@@ -18,7 +19,10 @@ type InputProps = {
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ value, onChange, onFocus, onBlur, onKeyDown, placeholder, readOnly, ...aria }, ref) => (
+  (
+    { value, onChange, onFocus, onBlur, onClick, onKeyDown, placeholder, readOnly, ...aria },
+    ref
+  ) => (
     <input
       ref={ref}
       className={styles.input}
@@ -26,6 +30,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       onChange={e => onChange(e.target.value)}
       onFocus={onFocus}
       onBlur={onBlur}
+      onClick={onClick}
       onKeyDown={onKeyDown}
       placeholder={placeholder}
       readOnly={readOnly}

@@ -4,13 +4,12 @@ import type { SearchCriteria, SearchStatus } from './searchTypes';
 
 type SearchCallbacks = {
   onStatus: (status: SearchStatus) => void;
-  onPrices: (prices: Record<string, Price>) => void;
+  onPrices: (prices: Record<string, Price>) => Promise<void>;
   onError: (message: string) => void;
 };
 
 let currentToken: string | null = null;
 let activeSessionId = 0;
-let currentSessionId = 0;
 
 const MAX_RETRIES = 2;
 
@@ -18,40 +17,41 @@ export const searchService = {
   async run(criteria: SearchCriteria, callbacks: SearchCallbacks): Promise<void> {
     await searchService.stop();
 
+    const sessionId = ++activeSessionId;
     callbacks.onStatus('starting');
 
     let startResult: { token: string; waitUntil: string };
     try {
       startResult = await api.startSearchPrices(criteria.countryId);
     } catch {
+      if (activeSessionId !== sessionId) return;
       callbacks.onError('Failed to start search');
       return;
     }
 
-    currentSessionId = activeSessionId + 1;
-    activeSessionId = currentSessionId;
-    currentToken = startResult.token;
+    if (activeSessionId !== sessionId) return;
+
+    const token = startResult.token;
+    currentToken = token;
     callbacks.onStatus('polling');
 
     let waitUntil = startResult.waitUntil;
     let retries = 0;
-    while (searchService.isActive(currentSessionId, currentToken)) {
-      await waitUntilReady(waitUntil, currentSessionId);
-      if (!searchService.isActive(currentSessionId, currentToken)) return;
 
-      const token = currentToken;
-      if (token === null) return;
+    while (activeSessionId === sessionId) {
+      await waitUntilReady(waitUntil, sessionId);
+      if (activeSessionId !== sessionId) return;
 
       try {
         const { prices } = await api.getSearchPrices(token);
-        if (!searchService.isActive(currentSessionId, currentToken)) return;
+        if (activeSessionId !== sessionId) return;
 
-        callbacks.onPrices(prices);
-        callbacks.onStatus('done');
+        await callbacks.onPrices(prices);
+        if (activeSessionId !== sessionId) return;
         currentToken = null;
         return;
       } catch (error) {
-        if (!searchService.isActive(currentSessionId, currentToken)) return;
+        if (activeSessionId !== sessionId) return;
 
         const apiError = error as ApiError;
         if (apiError.code === 425 && apiError.waitUntil !== undefined) {
@@ -60,7 +60,7 @@ export const searchService = {
         }
 
         retries += 1;
-        if (retries >= MAX_RETRIES) {
+        if (retries > MAX_RETRIES) {
           callbacks.onError(apiError.message || 'Search failed after retries');
           currentToken = null;
           return;
@@ -75,10 +75,6 @@ export const searchService = {
       await api.stopSearchPrices(currentToken).catch(() => undefined);
       currentToken = null;
     }
-  },
-
-  isActive(sessionId: number, token: string | null): boolean {
-    return token !== null && currentToken === token && activeSessionId === sessionId;
   },
 };
 
