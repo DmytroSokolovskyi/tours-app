@@ -11,6 +11,9 @@
   --color-bg: #ffffff;
   --color-bg-surface: #f9fafb;
   --color-bg-hover: #f3f4f6;
+  --color-on-primary: #ffffff;
+  --color-primary-ring: rgba(37, 99, 235, 0.15);
+  --color-border-hover: #9ca3af;
   --color-error: #dc2626;
   --color-error-light: #fef2f2;
 

@@ -25,8 +25,7 @@ async function unwrap<T>(promise: Promise<Response>): Promise<T> {
   try {
     response = await promise;
   } catch (rejected) {
-    const err = (await (rejected as Response).json()) as ApiError;
-    throw err;
+    throw (await (rejected as Response).json()) as ApiError;
   }
   return response.json() as Promise<T>;
 }
@@ -35,8 +34,7 @@ async function unwrapVoid(promise: Promise<Response>): Promise<void> {
   try {
     await promise;
   } catch (rejected) {
-    const err = (await (rejected as Response).json()) as ApiError;
-    throw err;
+    throw (await (rejected as Response).json()) as ApiError;
   }
 }
 
