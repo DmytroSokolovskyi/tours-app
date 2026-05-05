@@ -1,3 +1,8 @@
 export type SearchStatus = 'idle' | 'starting' | 'polling' | 'done' | 'error';
 
-export type SearchCriteria = { countryId: string };
+export type SearchCriteria = {
+  countryId: string;
+  geoId: string;
+  geoType: 'country' | 'city' | 'hotel';
+  label: string;
+};

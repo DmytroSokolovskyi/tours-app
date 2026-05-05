@@ -38,10 +38,17 @@ type PopoverProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   role?: 'dialog' | 'listbox';
+  enableClick?: boolean;
   children: ReactNode;
 };
 
-export const Popover = ({ open, onOpenChange, role: popoverRole = 'dialog', children }: PopoverProps) => {
+export const Popover = ({
+  open,
+  onOpenChange,
+  role: popoverRole = 'dialog',
+  enableClick = true,
+  children,
+}: PopoverProps) => {
   const { refs, floatingStyles, context } = useFloating({
     open,
     onOpenChange,
@@ -58,7 +65,7 @@ export const Popover = ({ open, onOpenChange, role: popoverRole = 'dialog', chil
     ],
   });
 
-  const click = useClick(context);
+  const click = useClick(context, { enabled: enableClick });
   const dismiss = useDismiss(context);
   const role = useRole(context, { role: popoverRole });
   const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
@@ -72,7 +79,14 @@ export const Popover = ({ open, onOpenChange, role: popoverRole = 'dialog', chil
       floatingStyles,
       floatingContext: context,
     }),
-    [getReferenceProps, getFloatingProps, refs.setReference, refs.setFloating, floatingStyles, context]
+    [
+      getReferenceProps,
+      getFloatingProps,
+      refs.setReference,
+      refs.setFloating,
+      floatingStyles,
+      context,
+    ]
   );
 
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>;
@@ -80,7 +94,11 @@ export const Popover = ({ open, onOpenChange, role: popoverRole = 'dialog', chil
 
 export const PopoverAnchor = ({ children }: { children: ReactNode }) => {
   const { setReference, getReferenceProps } = usePopoverContext();
-  return <div ref={setReference} {...getReferenceProps()}>{children}</div>;
+  return (
+    <div ref={setReference} {...getReferenceProps()}>
+      {children}
+    </div>
+  );
 };
 
 export const PopoverContent = ({ children }: { children: ReactNode }) => {
@@ -96,8 +114,18 @@ export const PopoverContent = ({ children }: { children: ReactNode }) => {
 
   return (
     <FloatingPortal>
-      <FloatingFocusManager context={floatingContext} modal={false}>
-        <div ref={setFloating} style={floatingStyles} className={styles.floating} {...getFloatingProps()}>
+      <FloatingFocusManager
+        context={floatingContext}
+        modal={false}
+        initialFocus={-1}
+        returnFocus={false}
+      >
+        <div
+          ref={setFloating}
+          style={floatingStyles}
+          className={styles.floating}
+          {...getFloatingProps()}
+        >
           <div style={transitionStyles} className={styles.content}>
             {children}
           </div>
