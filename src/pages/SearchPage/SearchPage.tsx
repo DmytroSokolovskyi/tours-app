@@ -1,5 +1,6 @@
 import { SearchForm } from '@/components/features/SearchForm/SearchForm';
 import { SearchStatus } from '@/components/features/SearchStatus/SearchStatus';
+import { TourList } from '@/components/features/TourList/TourList';
 import { useTourSearch } from '@/hooks/useTourSearch';
 import styles from './SearchPage.module.css';
 
@@ -14,6 +15,7 @@ export const SearchPage = () => {
         <SearchForm onSubmit={search} disabled={isSearching} />
       </header>
       <SearchStatus status={status} error={error} isEmpty={results.length === 0} />
+      {status === 'done' && results.length > 0 && <TourList tours={results} />}
     </main>
   );
 };

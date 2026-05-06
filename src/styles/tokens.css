@@ -50,8 +50,8 @@
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 
   /* Layout */
-  --container-width: 800px;
-  --container-padding: 24px;
+  --container-width: 700px;
+  --container-padding: 25px;
 
   /* Z-index */
   --z-popover: 100;
