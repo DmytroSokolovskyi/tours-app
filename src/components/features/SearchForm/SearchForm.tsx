@@ -52,7 +52,8 @@ export const SearchForm = ({ onSubmit, disabled = false }: SearchFormProps) => {
       className={styles.form}
       onSubmit={e => {
         e.preventDefault();
-        if (selected !== null) onSubmit(buildCriteria(selected));
+        if (disabled || selected === null) return;
+        onSubmit(buildCriteria(selected));
       }}
     >
       <Combobox

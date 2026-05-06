@@ -12,10 +12,14 @@ let currentToken: string | null = null;
 let activeSessionId = 0;
 
 const MAX_RETRIES = 2;
+const MIN_CANCELLING_VISIBLE_MS = 250;
 
 export const searchService = {
   async run(criteria: SearchCriteria, callbacks: SearchCallbacks): Promise<void> {
-    await searchService.stop();
+    if (currentToken !== null) {
+      callbacks.onStatus('cancelling');
+      await Promise.all([searchService.stop(), delay(MIN_CANCELLING_VISIBLE_MS)]);
+    }
 
     const sessionId = ++activeSessionId;
     callbacks.onStatus('starting');

@@ -13,11 +13,12 @@ type SearchStatusProps = {
 export const SearchStatus = ({ status, error, isEmpty, onRetry }: SearchStatusProps) => {
   if (status === 'idle') return null;
 
-  if (status === 'starting' || status === 'polling') {
+  if (status === 'starting' || status === 'polling' || status === 'cancelling') {
+    const label = status === 'cancelling' ? 'Скасовуємо попередній пошук...' : 'Шукаємо тури...';
     return (
       <div className={styles.wrapper}>
         <Loader size="md" />
-        <span className={styles.loading}>Шукаємо тури...</span>
+        <span className={styles.loading}>{label}</span>
       </div>
     );
   }

@@ -10,15 +10,29 @@ import {
   selectStatus,
   selectResults,
   selectError,
+  selectCriteria,
 } from '@/store/search/searchSlice';
+
+const ACTIVE_STATUSES = new Set(['starting', 'polling', 'cancelling']);
 
 export const useTourSearch = () => {
   const dispatch = useAppDispatch();
   const status = useAppSelector(selectStatus);
   const results = useAppSelector(selectResults);
   const error = useAppSelector(selectError);
+  const currentCriteria = useAppSelector(selectCriteria);
 
   const search = (criteria: SearchCriteria) => {
+    const isSameSelection =
+      currentCriteria !== null &&
+      criteria.countryId === currentCriteria.countryId &&
+      criteria.geoId === currentCriteria.geoId &&
+      criteria.geoType === currentCriteria.geoType;
+
+    if (isSameSelection && ACTIVE_STATUSES.has(status)) {
+      return;
+    }
+
     dispatch(setCriteria(criteria));
 
     toursSearchService.run(criteria, {
