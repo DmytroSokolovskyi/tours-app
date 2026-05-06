@@ -3,6 +3,7 @@ import { hotelsService } from '@/services/hotels/hotelsService';
 import type { TourDetailsViewModel } from '@/models/tourViewModel';
 import { formatPrice } from '@/utils/formatPrice';
 import { formatDate } from '@/utils/formatDate';
+import { formatDuration } from '@/utils/formatDuration';
 
 export const tourDetailsService = {
   async get(priceId: string, hotelId: number): Promise<TourDetailsViewModel> {
@@ -18,8 +19,7 @@ export const tourDetailsService = {
       cityName: hotel.cityName,
       description: hotel.description,
       services: hotel.services,
-      startDate: formatDate(price.startDate),
-      endDate: formatDate(price.endDate),
+      dateLabel: `${formatDate(price.startDate)} · ${formatDuration(price.startDate, price.endDate)}`,
       priceFormatted: formatPrice(price.amount, price.currency),
     };
   },

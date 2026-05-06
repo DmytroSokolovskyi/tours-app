@@ -20,7 +20,6 @@ export type TourDetailsViewModel = {
   cityName: string;
   description: string;
   services: HotelServices;
-  startDate: string;
-  endDate: string;
+  dateLabel: string;
   priceFormatted: string;
 };

@@ -1,27 +1,51 @@
-import { useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { tourDetailsService } from '@/services/tours/tourDetailsService';
 import type { TourDetailsViewModel } from '@/models/tourViewModel';
 
 type State = {
-  data: TourDetailsViewModel | null;
-  loading: boolean;
+  requestKey: string | null;
+  viewModel: TourDetailsViewModel | null;
   error: string | null;
 };
 
-const initial: State = { data: null, loading: false, error: null };
+const initial: State = { requestKey: null, viewModel: null, error: null };
 
-export const useTourDetails = () => {
+export const useTourDetails = (priceId: string | null, hotelId: number | null) => {
   const [state, setState] = useState<State>(initial);
+  const requestKey = priceId !== null && hotelId !== null ? `${priceId}:${hotelId}` : null;
 
-  const load = useCallback(async (priceId: string, hotelId: number) => {
-    setState({ data: null, loading: true, error: null });
-    try {
-      const data = await tourDetailsService.get(priceId, hotelId);
-      setState({ data, loading: false, error: null });
-    } catch {
-      setState({ data: null, loading: false, error: 'Failed to load tour details' });
+  useEffect(() => {
+    if (priceId === null || hotelId === null || requestKey === null) {
+      return;
     }
-  }, []);
 
-  return { ...state, load };
+    let cancelled = false;
+
+    void tourDetailsService
+      .get(priceId, hotelId)
+      .then(viewModel => {
+        if (!cancelled) {
+          setState({ requestKey, viewModel, error: null });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setState({
+            requestKey,
+            viewModel: null,
+            error: 'Не вдалося завантажити деталі туру',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [priceId, hotelId, requestKey]);
+
+  return {
+    viewModel: state.requestKey === requestKey ? state.viewModel : null,
+    loading: requestKey !== null && state.requestKey !== requestKey,
+    error: state.requestKey === requestKey ? state.error : null,
+  };
 };

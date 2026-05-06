@@ -1,0 +1,25 @@
+.page {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--container-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.centered {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) 0;
+}
+
+.error {
+  color: var(--color-error);
+  background: var(--color-error-light);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}

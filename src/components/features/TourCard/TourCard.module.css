@@ -35,25 +35,11 @@
   margin: 0;
 }
 
-.location,
-.dates {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  margin: 0;
-}
-
 .price {
   margin-top: auto;
   padding-top: var(--space-3);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-primary);
 }
 
 .link {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+  align-self: flex-start;
 }
